@@ -1,0 +1,1720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verses &amp; Ink — A Literary Poetry Community</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Playfair Display, Lora, and Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#FAF9F6',
+            card: '#FFFFFF',
+            ink: '#1C1C1C',
+            slateMeta: '#5F5B57',
+            hairline: '#E6E2DC',
+            wine: '#7A283A',
+            wineHover: '#611E2D',
+            wineSoft: '#F5ECEE'
+          },
+          fontFamily: {
+            display: ['Playfair Display', 'Georgia', 'serif'],
+            serif: ['Lora', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF9F6;
+      color: #1C1C1C;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Preserve exact line breaks, indentation, and stanza breaks */
+    .poem-verse {
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: 'Lora', Georgia, serif;
+      line-height: 1.92;
+    }
+
+    /* Calm, subtle editorial fade */
+    .fade-in {
+      animation: calmFade 0.2s ease-out forwards;
+    }
+
+    @keyframes calmFade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* Hide scrollbar on horizontal category filter strip */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Minimal custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FAF9F6;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D8D3CB;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-wine/15 selection:text-wine">
+
+  <!-- OPTIONAL: Paste your Firebase Web App Config object below for live multi-user cloud sync -->
+  <script>
+    window.VERSES_FIREBASE_CONFIG = null;
+    /*
+      Example when ready for multi-user cloud sync:
+      window.VERSES_FIREBASE_CONFIG = {
+        apiKey: "YOUR_API_KEY",
+        authDomain: "your-project.firebaseapp.com",
+        projectId: "your-project-id",
+        storageBucket: "your-project.appspot.com",
+        messagingSenderId: "123456789",
+        appId: "1:123456789:web:abcdef"
+      };
+    */
+  </script>
+
+  <!-- Persistent Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-paper/95 backdrop-blur-sm border-b border-hairline">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <button id="brand-home-btn" type="button" class="flex items-center gap-2.5 text-left focus:outline-none group">
+        <span class="w-8 h-8 rounded-full border border-ink/20 bg-card flex items-center justify-center font-display italic text-lg text-wine group-hover:border-wine transition-colors">
+          V
+        </span>
+        <span class="font-display text-xl sm:text-2xl font-semibold tracking-tight text-ink">
+          Verses &amp; Ink
+        </span>
+      </button>
+
+      <!-- Right Actions: Write Button + Auth / Author Menu -->
+      <div class="flex items-center gap-2.5 sm:gap-3.5">
+        <button id="nav-write-btn" type="button" class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-full bg-wine text-white text-xs sm:text-sm font-medium hover:bg-wineHover transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
+          </svg>
+          <span>Write</span>
+        </button>
+
+        <!-- Dynamic Auth / User Profile Area -->
+        <div id="nav-auth-container" class="relative">
+          <button id="nav-signin-btn" type="button" class="px-4 py-2 rounded-full border border-hairline bg-card text-ink text-xs sm:text-sm font-medium hover:border-ink/30 transition-colors">
+            Sign In
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Editorial Container (~720px max-width) -->
+  <main class="flex-1 w-full max-w-[720px] mx-auto px-4 sm:px-6 py-8 sm:py-12">
+
+    <!-- 1. COMMUNITY ANTHOLOGY FEED VIEW -->
+    <section id="view-feed" class="fade-in">
+      <!-- Search & Category Filter Strip -->
+      <div class="mb-8 space-y-4">
+        <div class="relative">
+          <svg class="w-4 h-4 text-slateMeta absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+          </svg>
+          <input
+            type="text"
+            id="search-input"
+            placeholder="Search poems by title, verse, or author..."
+            class="w-full pl-10 pr-9 py-2.5 rounded-full bg-card border border-hairline text-sm text-ink placeholder:text-slateMeta/70 focus:outline-none focus:border-wine transition-colors"
+          />
+          <button id="clear-search-btn" type="button" class="hidden absolute right-3.5 top-1/2 -translate-y-1/2 text-sm text-slateMeta hover:text-ink p-1" aria-label="Clear search">
+            &times;
+          </button>
+        </div>
+
+        <!-- Poetry Form Filter Tabs -->
+        <div id="category-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 border-b border-hairline text-xs sm:text-sm">
+          <button type="button" data-category="All" class="cat-tab shrink-0 px-3.5 py-1.5 rounded-full bg-ink text-paper font-medium transition-colors">All</button>
+          <button type="button" data-category="Free Verse" class="cat-tab shrink-0 px-3.5 py-1.5 rounded-full text-slateMeta hover:text-ink transition-colors">Free Verse</button>
+          <button type="button" data-category="Ghazal" class="cat-tab shrink-0 px-3.5 py-1.5 rounded-full text-slateMeta hover:text-ink transition-colors">Ghazal</button>
+          <button type="button" data-category="Nazm" class="cat-tab shrink-0 px-3.5 py-1.5 rounded-full text-slateMeta hover:text-ink transition-colors">Nazm</button>
+          <button type="button" data-category="Sonnet" class="cat-tab shrink-0 px-3.5 py-1.5 rounded-full text-slateMeta hover:text-ink transition-colors">Sonnet</button>
+          <button type="button" data-category="Haiku" class="cat-tab shrink-0 px-3.5 py-1.5 rounded-full text-slateMeta hover:text-ink transition-colors">Haiku</button>
+          <button type="button" data-category="Prose Poetry" class="cat-tab shrink-0 px-3.5 py-1.5 rounded-full text-slateMeta hover:text-ink transition-colors">Prose Poetry</button>
+        </div>
+      </div>
+
+      <!-- Completely Empty State (0 Pre-Loaded Poems) -->
+      <div id="feed-empty" class="py-20 px-6 text-center bg-card border border-hairline rounded-2xl">
+        <div class="w-12 h-12 mx-auto mb-5 rounded-full bg-wineSoft text-wine flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+          </svg>
+        </div>
+        <h1 class="font-display text-2xl sm:text-3xl text-ink mb-2.5">
+          The anthology awaits its first voice.
+        </h1>
+        <p class="text-sm sm:text-base text-slateMeta max-w-md mx-auto mb-7 leading-relaxed">
+          No poems have been published yet. Share an original verse, ghazal, or stanza to begin our literary archive.
+        </p>
+        <button id="empty-write-btn" type="button" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-wine text-white text-sm font-medium hover:bg-wineHover transition-colors">
+          Write &amp; Publish the First Poem
+        </button>
+      </div>
+
+      <!-- No Search/Filter Matches -->
+      <div id="feed-no-results" class="hidden py-16 text-center">
+        <p class="font-serif italic text-lg text-slateMeta mb-3">No poems matched your current filter.</p>
+        <button id="reset-filters-btn" type="button" class="text-xs font-medium text-wine hover:underline">
+          Clear search &amp; view all poems
+        </button>
+      </div>
+
+      <!-- Published Poems Feed -->
+      <div id="poems-feed-list" class="space-y-6"></div>
+    </section>
+
+    <!-- 2. DEDICATED AUTHORIZATION PAGE VIEW (Google & Email/Password) -->
+    <section id="view-auth" class="hidden fade-in">
+      <div class="mb-6">
+        <button id="auth-back-btn" type="button" class="inline-flex items-center gap-2 text-xs sm:text-sm text-slateMeta hover:text-ink transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+          </svg>
+          <span>Back to Anthology</span>
+        </button>
+      </div>
+
+      <div class="max-w-md mx-auto bg-card border border-hairline rounded-2xl p-6 sm:p-10">
+        <div class="text-center mb-7">
+          <span class="w-11 h-11 mx-auto mb-3.5 rounded-full border border-ink/20 bg-paper flex items-center justify-center font-display italic text-xl text-wine">
+            V
+          </span>
+          <h1 id="auth-page-title" class="font-display text-2xl sm:text-3xl text-ink mb-2">
+            Sign in to Verses &amp; Ink
+          </h1>
+          <p class="text-xs sm:text-sm text-slateMeta leading-relaxed">
+            Keep your poems safe, customize your pen name and portrait, and join the literary conversation.
+          </p>
+        </div>
+
+        <!-- Continue with Google -->
+        <button id="google-auth-btn" type="button" class="w-full flex items-center justify-center gap-3 px-4 py-2.5 rounded-full border border-hairline bg-paper hover:bg-hairline/40 text-sm font-medium text-ink transition-colors mb-5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+          </svg>
+          <span>Continue with Google</span>
+        </button>
+
+        <div class="relative flex py-1.5 items-center mb-5">
+          <div class="flex-grow border-t border-hairline"></div>
+          <span class="flex-shrink mx-3 text-[11px] uppercase tracking-wider text-slateMeta">or with email</span>
+          <div class="flex-grow border-t border-hairline"></div>
+        </div>
+
+        <!-- Email & Password Form -->
+        <form id="email-auth-form" class="space-y-4">
+          <div id="signup-extra-fields" class="hidden space-y-4">
+            <div>
+              <label class="block text-xs font-medium text-slateMeta mb-1">Pen Name / Author Name</label>
+              <input type="text" id="auth-penname-input" placeholder="e.g., Clara Vance" class="w-full px-3.5 py-2.5 rounded-xl border border-hairline bg-paper text-sm text-ink focus:outline-none focus:border-wine" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slateMeta mb-1">Profile Picture (Optional)</label>
+              <div class="flex items-center gap-3">
+                <img id="signup-avatar-preview" src="https://ui-avatars.com/api/?name=Poet&background=7A283A&color=FAF9F6&size=128" alt="Avatar preview" class="w-11 h-11 rounded-full object-cover border border-hairline shrink-0" />
+                <label for="signup-pfp-file" class="px-3.5 py-2 rounded-full border border-hairline bg-paper hover:bg-hairline/40 text-xs font-medium text-ink cursor-pointer transition-colors">
+                  Choose Photo
+                </label>
+                <input type="file" id="signup-pfp-file" accept="image/*" class="hidden" />
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slateMeta mb-1">Email Address</label>
+            <input type="email" id="auth-email-input" required placeholder="poet@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-hairline bg-paper text-sm text-ink focus:outline-none focus:border-wine" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slateMeta mb-1">Password</label>
+            <input type="password" id="auth-password-input" required minlength="6" placeholder="At least 6 characters" class="w-full px-3.5 py-2.5 rounded-xl border border-hairline bg-paper text-sm text-ink focus:outline-none focus:border-wine" />
+          </div>
+
+          <p id="auth-error-box" class="hidden text-xs text-red-800 bg-red-50 border border-red-200 rounded-lg px-3 py-2"></p>
+
+          <button type="submit" id="email-auth-submit-btn" class="w-full py-2.5 rounded-full bg-wine text-white text-sm font-medium hover:bg-wineHover transition-colors">
+            Sign In
+          </button>
+        </form>
+
+        <div class="mt-6 text-center text-xs text-slateMeta">
+          <span id="auth-switch-prompt">New to Verses &amp; Ink?</span>
+          <button type="button" id="auth-switch-mode-btn" class="text-wine font-medium hover:underline ml-1">
+            Create an author account
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. FULL DISTRACTION-FREE POEM READING VIEW -->
+    <section id="view-reader" class="hidden fade-in">
+      <div class="mb-8">
+        <button id="reader-back-btn" type="button" class="inline-flex items-center gap-2 text-xs sm:text-sm text-slateMeta hover:text-ink transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+          </svg>
+          <span>Back to Anthology</span>
+        </button>
+      </div>
+
+      <article id="reader-article" class="bg-card border border-hairline rounded-2xl p-6 sm:p-10 mb-8"></article>
+
+      <!-- Reader Notes (Comments) -->
+      <div class="bg-card border border-hairline rounded-2xl p-6 sm:p-8">
+        <h2 class="font-display text-xl text-ink mb-6">
+          Reader Notes <span id="reader-notes-count" class="text-sm font-sans font-normal text-slateMeta ml-1">(0)</span>
+        </h2>
+
+        <form id="comment-form" class="mb-8 pb-8 border-b border-hairline">
+          <div id="comment-composer-header" class="flex items-center gap-2.5 mb-3 text-xs text-slateMeta"></div>
+          <textarea
+            id="comment-textarea"
+            rows="3"
+            placeholder="Write a thoughtful reflection on this poem..."
+            class="w-full rounded-xl bg-paper border border-hairline p-3.5 text-sm text-ink placeholder:text-slateMeta/70 focus:outline-none focus:border-wine transition-colors resize-none"
+          ></textarea>
+          <div class="mt-3 flex items-center justify-between">
+            <span id="comment-signin-prompt" class="text-xs text-slateMeta"></span>
+            <button type="submit" id="comment-submit-btn" class="px-5 py-2 rounded-full bg-wine text-white text-xs sm:text-sm font-medium hover:bg-wineHover transition-colors">
+              Post Note
+            </button>
+          </div>
+        </form>
+
+        <div id="reader-comments-list" class="space-y-6"></div>
+      </div>
+    </section>
+
+    <!-- 4. AUTHOR PROFILE & PORTFOLIO VIEW -->
+    <section id="view-profile" class="hidden fade-in">
+      <div class="mb-8">
+        <button id="profile-back-btn" type="button" class="inline-flex items-center gap-2 text-xs sm:text-sm text-slateMeta hover:text-ink transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+          </svg>
+          <span>Back to Anthology</span>
+        </button>
+      </div>
+
+      <!-- Author Identity & PFP Editor Card -->
+      <div class="bg-card border border-hairline rounded-2xl p-6 sm:p-8 mb-8">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-5 pb-6 mb-6 border-b border-hairline">
+          <img id="profile-page-avatar" src="" alt="Author portrait" class="w-20 h-20 rounded-full object-cover border border-hairline bg-paper shrink-0" />
+          <div class="space-y-2">
+            <h1 id="profile-page-heading" class="font-display text-2xl text-ink">Author Profile</h1>
+            <p id="profile-page-email" class="text-xs text-slateMeta"></p>
+            <div class="pt-1">
+              <label for="profile-file-input" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-hairline bg-paper hover:bg-hairline/40 text-xs font-medium text-ink cursor-pointer transition-colors">
+                <svg class="w-3.5 h-3.5 text-wine" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                </svg>
+                <span>Upload New Portrait</span>
+              </label>
+              <input type="file" id="profile-file-input" accept="image/*" class="hidden" />
+            </div>
+          </div>
+        </div>
+
+        <form id="profile-edit-form" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-slateMeta mb-1">Pen Name / Display Name</label>
+              <input type="text" id="profile-name-input" required maxlength="60" class="w-full px-3.5 py-2 rounded-xl border border-hairline bg-paper text-sm text-ink focus:outline-none focus:border-wine" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slateMeta mb-1">Or Paste Portrait Image URL</label>
+              <input type="text" id="profile-url-input" placeholder="https://example.com/portrait.jpg" class="w-full px-3.5 py-2 rounded-xl border border-hairline bg-paper text-sm text-ink focus:outline-none focus:border-wine" />
+            </div>
+          </div>
+
+          <div class="pt-2 flex justify-end">
+            <button type="submit" class="px-5 py-2 rounded-full bg-wine text-white text-xs sm:text-sm font-medium hover:bg-wineHover transition-colors">
+              Save Profile Changes
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Author's Published Poems -->
+      <div>
+        <h2 class="font-display text-xl text-ink mb-4">Your Published Poems</h2>
+        <div id="profile-poems-list" class="space-y-4"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Minimal Editorial Footer with Optional Firebase Cloud Sync Setup -->
+  <footer class="border-t border-hairline py-8 mt-12">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slateMeta">
+      <div class="flex items-center gap-3">
+        <span class="font-display italic text-sm text-ink">Verses &amp; Ink</span>
+        <span id="storage-mode-badge" class="px-2.5 py-0.5 rounded-full bg-card border border-hairline text-[11px]">
+          Browser Archive Mode
+        </span>
+      </div>
+      <button id="open-cloud-setup-btn" type="button" class="text-slateMeta hover:text-wine underline underline-offset-4 transition-colors">
+        Configure Firebase Cloud Sync
+      </button>
+    </div>
+  </footer>
+
+  <!-- MODAL 1: MEDIUM-STYLE POEM COMPOSER / UPLOAD MODAL -->
+  <div id="modal-write" class="fixed inset-0 z-40 hidden bg-ink/35 backdrop-blur-[1px] overflow-y-auto p-3 sm:p-6">
+    <div class="min-h-full flex items-center justify-center">
+      <div class="bg-card border border-hairline rounded-2xl w-full max-w-2xl p-6 sm:p-10 shadow-xl fade-in">
+        <!-- Composer Header -->
+        <div class="flex items-center justify-between pb-5 mb-6 border-b border-hairline">
+          <button id="close-write-modal" type="button" class="text-sm text-slateMeta hover:text-ink transition-colors">
+            Cancel
+          </button>
+          <div class="flex items-center gap-3">
+            <div id="write-modal-author" class="hidden sm:flex items-center gap-2 text-xs text-slateMeta"></div>
+            <button id="publish-poem-submit" type="button" class="px-5 py-2 rounded-full bg-wine text-white text-xs sm:text-sm font-medium hover:bg-wineHover transition-colors">
+              Publish Poem
+            </button>
+          </div>
+        </div>
+
+        <!-- Poetic Form Tag -->
+        <div class="mb-6">
+          <label class="block text-xs uppercase tracking-wider text-slateMeta mb-2">Poetic Form</label>
+          <div id="write-form-tags" class="flex flex-wrap gap-2">
+            <button type="button" data-form-tag="Free Verse" class="form-tag-btn px-3 py-1 rounded-full text-xs border border-wine bg-wineSoft text-wine font-medium transition-colors">Free Verse</button>
+            <button type="button" data-form-tag="Ghazal" class="form-tag-btn px-3 py-1 rounded-full text-xs border border-hairline text-slateMeta hover:text-ink transition-colors">Ghazal</button>
+            <button type="button" data-form-tag="Nazm" class="form-tag-btn px-3 py-1 rounded-full text-xs border border-hairline text-slateMeta hover:text-ink transition-colors">Nazm</button>
+            <button type="button" data-form-tag="Sonnet" class="form-tag-btn px-3 py-1 rounded-full text-xs border border-hairline text-slateMeta hover:text-ink transition-colors">Sonnet</button>
+            <button type="button" data-form-tag="Haiku" class="form-tag-btn px-3 py-1 rounded-full text-xs border border-hairline text-slateMeta hover:text-ink transition-colors">Haiku</button>
+            <button type="button" data-form-tag="Prose Poetry" class="form-tag-btn px-3 py-1 rounded-full text-xs border border-hairline text-slateMeta hover:text-ink transition-colors">Prose Poetry</button>
+          </div>
+        </div>
+
+        <!-- Poem Title -->
+        <div class="mb-5">
+          <input
+            type="text"
+            id="write-title-input"
+            maxlength="140"
+            placeholder="Title of your poem..."
+            class="w-full font-display text-2xl sm:text-4xl text-ink placeholder:text-slateMeta/40 bg-transparent focus:outline-none"
+          />
+        </div>
+
+        <!-- Poem Verses -->
+        <div>
+          <textarea
+            id="write-verses-input"
+            rows="12"
+            placeholder="Write or paste your poem here...&#10;Every line break, indentation, and stanza pause will be preserved."
+            class="w-full font-serif text-base sm:text-lg text-ink placeholder:text-slateMeta/45 bg-transparent leading-relaxed focus:outline-none resize-y"
+          ></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: OPTIONAL FIREBASE CLOUD SYNC MODAL -->
+  <div id="modal-cloud" class="fixed inset-0 z-50 hidden bg-ink/35 backdrop-blur-[1px] overflow-y-auto p-4">
+    <div class="min-h-full flex items-center justify-center">
+      <div class="bg-card border border-hairline rounded-2xl w-full max-w-lg p-6 sm:p-8 shadow-xl fade-in">
+        <div class="flex items-center justify-between pb-4 mb-4 border-b border-hairline">
+          <h2 class="font-display text-xl sm:text-2xl text-ink">Firebase Cloud Sync</h2>
+          <button id="close-cloud-modal" type="button" class="text-sm text-slateMeta hover:text-ink">Close</button>
+        </div>
+        <p class="text-xs sm:text-sm text-slateMeta leading-relaxed mb-4">
+          By default, <strong>Verses &amp; Ink</strong> works immediately out-of-the-box on Vercel and GitHub without any setup. To enable live Google Sign-In and shared multi-device storage across all visitors, paste your Firebase Web App JSON config below:
+        </p>
+        <textarea
+          id="firebase-config-textarea"
+          rows="7"
+          placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "...", "appId": "..."}'
+          class="w-full font-mono text-xs p-3.5 rounded-xl bg-paper border border-hairline text-ink focus:outline-none focus:border-wine mb-4"
+        ></textarea>
+        <div class="flex items-center justify-between gap-3">
+          <button id="clear-firebase-config-btn" type="button" class="text-xs text-red-700 hover:underline">
+            Disconnect Cloud Config
+          </button>
+          <button id="save-firebase-config-btn" type="button" class="px-5 py-2 rounded-full bg-wine text-white text-xs sm:text-sm font-medium hover:bg-wineHover transition-colors">
+            Save &amp; Connect
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: DELETE CONFIRMATION DIALOG -->
+  <div id="modal-confirm" class="fixed inset-0 z-50 hidden bg-ink/35 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-card border border-hairline rounded-2xl max-w-sm w-full p-6 shadow-xl fade-in">
+      <h3 id="confirm-title" class="font-display text-xl text-ink mb-2">Delete this poem?</h3>
+      <p id="confirm-desc" class="text-sm text-slateMeta mb-6">This action cannot be undone.</p>
+      <div class="flex justify-end gap-3">
+        <button id="confirm-cancel-btn" type="button" class="px-4 py-2 rounded-full border border-hairline text-xs font-medium text-slateMeta hover:text-ink">
+          Cancel
+        </button>
+        <button id="confirm-proceed-btn" type="button" class="px-4 py-2 rounded-full bg-red-800 text-white text-xs font-medium hover:bg-red-900">
+          Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Editorial Notification Toast -->
+  <div id="toast-banner" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200">
+    <div id="toast-text" class="bg-ink text-paper text-xs sm:text-sm px-4 py-2.5 rounded-full shadow-lg"></div>
+  </div>
+
+  <!-- Application Script: Dual-Engine Persistence (Firebase Cloud + Out-of-the-Box Local Archive) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      GoogleAuthProvider,
+      signInWithPopup,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      updateProfile,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      addDoc,
+      setDoc,
+      getDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // --- Storage Keys ---
+    const LS_KEYS = {
+      USERS: 'verses_ink_users_v1',
+      SESSION: 'verses_ink_session_v1',
+      POEMS: 'verses_ink_poems_v1',
+      COMMENTS: 'verses_ink_comments_v1',
+      FB_CONFIG: 'verses_ink_fb_config_v1'
+    };
+
+    // --- Application State ---
+    let useFirebaseCloud = false;
+    let fbAuth = null;
+    let fbDb = null;
+    let poemsCol = null;
+    let commentsCol = null;
+
+    let currentUser = null; // { uid, displayName, email, photoURL }
+    let allPoems = [];      // Starts completely empty (0 pre-loaded poems)
+    let allComments = [];
+    let selectedCategory = 'All';
+    let searchQuery = '';
+    let activeReaderPoemId = null;
+    let selectedWriteFormTag = 'Free Verse';
+    let isRegisterMode = false;
+    let signupAvatarDataUrl = null;
+    let profileAvatarDataUrl = null;
+    let confirmCallback = null;
+
+    // --- Utility Helpers ---
+    function showToast(message) {
+      const banner = document.getElementById('toast-banner');
+      const textEl = document.getElementById('toast-text');
+      textEl.textContent = message;
+      banner.classList.remove('opacity-0');
+      banner.classList.add('opacity-100');
+      clearTimeout(window._versesToastTimer);
+      window._versesToastTimer = setTimeout(() => {
+        banner.classList.remove('opacity-100');
+        banner.classList.add('opacity-0');
+      }, 2800);
+    }
+
+    function fallbackAvatarUrl(name) {
+      const clean = encodeURIComponent((name || 'Poet').trim());
+      return `https://ui-avatars.com/api/?name=${clean}&background=7A283A&color=FAF9F6&size=128&font-size=0.42`;
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str || '';
+      return div.innerHTML;
+    }
+
+    function formatDate(ms) {
+      if (!ms) return 'Just now';
+      return new Date(ms).toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+      });
+    }
+
+    function resizeImageToAvatar(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const size = 160;
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            resolve(canvas.toDataURL('image/jpeg', 0.82));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // --- Local Storage Helpers ---
+    function readJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function writeJSON(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (err) {
+        console.error('LocalStorage write error:', err);
+      }
+    }
+
+    // --- Detect & Initialize Storage Engine (Firebase Cloud vs Local Archive) ---
+    function getActiveFirebaseConfig() {
+      if (window.VERSES_FIREBASE_CONFIG && window.VERSES_FIREBASE_CONFIG.apiKey) {
+        return window.VERSES_FIREBASE_CONFIG;
+      }
+      const saved = readJSON(LS_KEYS.FB_CONFIG, null);
+      if (saved && saved.apiKey) return saved;
+      return null;
+    }
+
+    function initEngine() {
+      const fbConfig = getActiveFirebaseConfig();
+      const badge = document.getElementById('storage-mode-badge');
+
+      if (fbConfig) {
+        try {
+          const app = initializeApp(fbConfig);
+          fbAuth = getAuth(app);
+          fbDb = getFirestore(app);
+          poemsCol = collection(fbDb, 'verses_poems');
+          commentsCol = collection(fbDb, 'verses_comments');
+          useFirebaseCloud = true;
+          badge.textContent = 'Firebase Cloud Sync Active';
+          badge.classList.add('text-wine', 'border-wine/30');
+          initFirebaseListeners();
+          return;
+        } catch (err) {
+          console.error('Firebase init failed, falling back to browser archive:', err);
+        }
+      }
+
+      // Out-of-the-box standalone mode (works immediately on GitHub Pages & Vercel)
+      useFirebaseCloud = false;
+      badge.textContent = 'Standalone Archive Ready';
+      currentUser = readJSON(LS_KEYS.SESSION, null);
+      allPoems = readJSON(LS_KEYS.POEMS, []).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      allComments = readJSON(LS_KEYS.COMMENTS, []).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+      refreshUI();
+    }
+
+    function initFirebaseListeners() {
+      onAuthStateChanged(fbAuth, async (user) => {
+        if (user) {
+          const userSnap = await getDoc(doc(fbDb, 'verses_users', user.uid));
+          const extra = userSnap.exists() ? userSnap.data() : {};
+          const name = extra.displayName || user.displayName || (user.email ? user.email.split('@')[0] : 'Poet');
+          const photo = extra.photoURL || user.photoURL || fallbackAvatarUrl(name);
+          currentUser = {
+            uid: user.uid,
+            displayName: name,
+            email: user.email || '',
+            photoURL: photo
+          };
+        } else {
+          currentUser = null;
+        }
+        refreshUI();
+      });
+
+      onSnapshot(poemsCol, (snap) => {
+        const list = [];
+        snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+        allPoems = list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        refreshUI();
+      });
+
+      onSnapshot(commentsCol, (snap) => {
+        const list = [];
+        snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+        allComments = list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        refreshUI();
+      });
+    }
+
+    function refreshUI() {
+      renderNavbarAuth();
+      renderFeed();
+      if (activeReaderPoemId) {
+        renderReaderView(activeReaderPoemId);
+      }
+      if (!document.getElementById('view-profile').classList.contains('hidden')) {
+        renderProfileView();
+      }
+    }
+
+    // --- View Switching ---
+    function hideAllViews() {
+      document.getElementById('view-feed').classList.add('hidden');
+      document.getElementById('view-auth').classList.add('hidden');
+      document.getElementById('view-reader').classList.add('hidden');
+      document.getElementById('view-profile').classList.add('hidden');
+    }
+
+    function showFeedView() {
+      activeReaderPoemId = null;
+      hideAllViews();
+      document.getElementById('view-feed').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showAuthView(register = false) {
+      isRegisterMode = register;
+      signupAvatarDataUrl = null;
+      document.getElementById('signup-avatar-preview').src = fallbackAvatarUrl('Poet');
+      document.getElementById('auth-error-box').classList.add('hidden');
+
+      const title = document.getElementById('auth-page-title');
+      const submitBtn = document.getElementById('email-auth-submit-btn');
+      const extraFields = document.getElementById('signup-extra-fields');
+      const switchPrompt = document.getElementById('auth-switch-prompt');
+      const switchBtn = document.getElementById('auth-switch-mode-btn');
+
+      if (isRegisterMode) {
+        title.textContent = 'Join Verses & Ink';
+        submitBtn.textContent = 'Create Author Account';
+        extraFields.classList.remove('hidden');
+        switchPrompt.textContent = 'Already have an account?';
+        switchBtn.textContent = 'Sign in';
+      } else {
+        title.textContent = 'Sign in to Verses & Ink';
+        submitBtn.textContent = 'Sign In';
+        extraFields.classList.add('hidden');
+        switchPrompt.textContent = 'New to Verses & Ink?';
+        switchBtn.textContent = 'Create an author account';
+      }
+
+      hideAllViews();
+      document.getElementById('view-auth').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showReaderView(poemId) {
+      activeReaderPoemId = poemId;
+      hideAllViews();
+      document.getElementById('view-reader').classList.remove('hidden');
+      renderReaderView(poemId);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showProfileView() {
+      if (!currentUser) {
+        showAuthView(false);
+        return;
+      }
+      profileAvatarDataUrl = null;
+      hideAllViews();
+      document.getElementById('view-profile').classList.remove('hidden');
+      renderProfileView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // --- Navbar Auth State ---
+    function renderNavbarAuth() {
+      const container = document.getElementById('nav-auth-container');
+      if (currentUser) {
+        const avatar = currentUser.photoURL || fallbackAvatarUrl(currentUser.displayName);
+        container.innerHTML = `
+          <button id="user-menu-trigger" type="button" class="flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full border border-hairline bg-card hover:border-ink/30 transition-colors">
+            <img src="${escapeHtml(avatar)}" onerror="this.src='${fallbackAvatarUrl(currentUser.displayName)}'" alt="${escapeHtml(currentUser.displayName)}" class="w-7 h-7 rounded-full object-cover" />
+            <span class="text-xs sm:text-sm font-medium text-ink max-w-[96px] sm:max-w-[140px] truncate">${escapeHtml(currentUser.displayName)}</span>
+            <svg class="w-3.5 h-3.5 text-slateMeta" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+            </svg>
+          </button>
+
+          <div id="user-dropdown-menu" class="hidden absolute right-0 mt-2 w-52 bg-card border border-hairline rounded-xl shadow-lg py-1.5 z-40">
+            <div class="px-4 py-2 border-b border-hairline">
+              <p class="text-xs font-medium text-ink truncate">${escapeHtml(currentUser.displayName)}</p>
+              <p class="text-[11px] text-slateMeta truncate">${escapeHtml(currentUser.email || 'Author')}</p>
+            </div>
+            <button id="dropdown-profile-btn" type="button" class="w-full text-left px-4 py-2 text-xs sm:text-sm text-ink hover:bg-paper transition-colors">
+              Author Profile &amp; Poems
+            </button>
+            <button id="dropdown-signout-btn" type="button" class="w-full text-left px-4 py-2 text-xs sm:text-sm text-red-700 hover:bg-paper transition-colors">
+              Sign Out
+            </button>
+          </div>
+        `;
+
+        const trigger = document.getElementById('user-menu-trigger');
+        const menu = document.getElementById('user-dropdown-menu');
+
+        trigger.addEventListener('click', (e) => {
+          e.stopPropagation();
+          menu.classList.toggle('hidden');
+        });
+
+        document.getElementById('dropdown-profile-btn').addEventListener('click', () => {
+          menu.classList.add('hidden');
+          showProfileView();
+        });
+
+        document.getElementById('dropdown-signout-btn').addEventListener('click', async () => {
+          menu.classList.add('hidden');
+          if (useFirebaseCloud && fbAuth) {
+            await signOut(fbAuth);
+          } else {
+            currentUser = null;
+            localStorage.removeItem(LS_KEYS.SESSION);
+            refreshUI();
+          }
+          showToast('Signed out.');
+          showFeedView();
+        });
+      } else {
+        container.innerHTML = `
+          <button id="nav-signin-btn" type="button" class="px-4 py-2 rounded-full border border-hairline bg-card text-ink text-xs sm:text-sm font-medium hover:border-ink/30 transition-colors">
+            Sign In
+          </button>
+        `;
+        document.getElementById('nav-signin-btn').addEventListener('click', () => showAuthView(false));
+      }
+    }
+
+    document.addEventListener('click', () => {
+      const menu = document.getElementById('user-dropdown-menu');
+      if (menu && !menu.classList.contains('hidden')) {
+        menu.classList.add('hidden');
+      }
+    });
+
+    // --- Render Community Feed ---
+    function renderFeed() {
+      const emptyEl = document.getElementById('feed-empty');
+      const noResultsEl = document.getElementById('feed-no-results');
+      const listEl = document.getElementById('poems-feed-list');
+
+      // 1. Clean empty state when 0 poems have been uploaded
+      if (allPoems.length === 0) {
+        listEl.innerHTML = '';
+        noResultsEl.classList.add('hidden');
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+
+      // 2. Category & search filtering
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = allPoems.filter((poem) => {
+        const matchesCat = selectedCategory === 'All' || poem.category === selectedCategory;
+        if (!matchesCat) return false;
+        if (!q) return true;
+        return (
+          (poem.title || '').toLowerCase().includes(q) ||
+          (poem.authorName || '').toLowerCase().includes(q) ||
+          (poem.content || '').toLowerCase().includes(q)
+        );
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '';
+        noResultsEl.classList.remove('hidden');
+        return;
+      }
+
+      noResultsEl.classList.add('hidden');
+
+      listEl.innerHTML = filtered.map((poem) => {
+        const likes = Array.isArray(poem.likes) ? poem.likes : [];
+        const isLiked = currentUser ? likes.includes(currentUser.uid) : false;
+        const noteCount = allComments.filter((c) => c.poemId === poem.id).length;
+        const isAuthor = currentUser && poem.authorId === currentUser.uid;
+        const avatar = poem.authorPhoto || fallbackAvatarUrl(poem.authorName);
+
+        const lines = (poem.content || '').split('\n');
+        const hasMore = lines.length > 10 || (poem.content || '').length > 480;
+        const excerpt = hasMore
+          ? lines.slice(0, 10).join('\n').slice(0, 480) + '\n...'
+          : poem.content;
+
+        return `
+          <article class="bg-card border border-hairline rounded-2xl p-6 sm:p-8 transition-colors hover:border-ink/20">
+            <!-- Author Header -->
+            <div class="flex items-center justify-between gap-3 mb-5">
+              <div class="flex items-center gap-3 min-w-0">
+                <img
+                  src="${escapeHtml(avatar)}"
+                  onerror="this.src='${fallbackAvatarUrl(poem.authorName)}'"
+                  alt="${escapeHtml(poem.authorName)}"
+                  class="w-9 h-9 rounded-full object-cover border border-hairline shrink-0"
+                />
+                <div class="min-w-0">
+                  <p class="text-sm font-medium text-ink truncate">${escapeHtml(poem.authorName || 'Poet')}</p>
+                  <p class="text-xs text-slateMeta">${formatDate(poem.createdAt)}</p>
+                </div>
+              </div>
+              ${poem.category ? `
+                <span class="shrink-0 px-3 py-1 rounded-full bg-paper border border-hairline text-[11px] font-medium text-wine">
+                  ${escapeHtml(poem.category)}
+                </span>
+              ` : ''}
+            </div>
+
+            <!-- Title & Poem Excerpt -->
+            <div data-open-reader="${poem.id}" class="cursor-pointer group">
+              <h2 class="font-display text-2xl sm:text-[28px] text-ink group-hover:text-wine transition-colors leading-snug mb-4">
+                ${escapeHtml(poem.title)}
+              </h2>
+              <div class="poem-verse text-base sm:text-[17px] text-ink/90 mb-4">${escapeHtml(excerpt)}</div>
+              ${hasMore ? `<span class="inline-block text-xs font-medium text-wine hover:underline mb-3">Read full poem &rarr;</span>` : ''}
+            </div>
+
+            <!-- Action Bar -->
+            <div class="flex items-center justify-between pt-4 mt-2 border-t border-hairline">
+              <div class="flex items-center gap-5">
+                <button
+                  type="button"
+                  data-toggle-like="${poem.id}"
+                  class="inline-flex items-center gap-1.5 text-xs sm:text-sm ${isLiked ? 'text-wine font-medium' : 'text-slateMeta hover:text-ink'} transition-colors"
+                >
+                  <svg class="w-4 h-4 ${isLiked ? 'fill-wine text-wine' : 'fill-none'}" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+                  </svg>
+                  <span>${likes.length}</span>
+                </button>
+
+                <button
+                  type="button"
+                  data-open-reader="${poem.id}"
+                  class="inline-flex items-center gap-1.5 text-xs sm:text-sm text-slateMeta hover:text-ink transition-colors"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 20.25c4.97 0 9-3.694 9-8.25s-4.03-8.25-9-8.25S3 7.444 3 12c0 2.104.859 4.023 2.273 5.48.432.447.74 1.04.586 1.641a4.483 4.483 0 01-.923 1.785A5.969 5.969 0 006 21c1.282 0 2.47-.402 3.445-1.087.81.22 1.668.337 2.555.337z" />
+                  </svg>
+                  <span>${noteCount}</span>
+                </button>
+              </div>
+
+              <div class="flex items-center gap-4">
+                <button
+                  type="button"
+                  data-share-poem="${poem.id}"
+                  class="inline-flex items-center gap-1.5 text-xs text-slateMeta hover:text-ink transition-colors"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z" />
+                  </svg>
+                  <span>Share</span>
+                </button>
+
+                ${isAuthor ? `
+                  <button
+                    type="button"
+                    data-delete-poem="${poem.id}"
+                    class="text-xs text-slateMeta hover:text-red-700 transition-colors"
+                  >
+                    Delete
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // --- Render Full Distraction-Free Reader View ---
+    function renderReaderView(poemId) {
+      const poem = allPoems.find((p) => p.id === poemId);
+      if (!poem) {
+        showFeedView();
+        return;
+      }
+
+      const likes = Array.isArray(poem.likes) ? poem.likes : [];
+      const isLiked = currentUser ? likes.includes(currentUser.uid) : false;
+      const isAuthor = currentUser && poem.authorId === currentUser.uid;
+      const avatar = poem.authorPhoto || fallbackAvatarUrl(poem.authorName);
+
+      document.getElementById('reader-article').innerHTML = `
+        <div class="mb-6">
+          ${poem.category ? `
+            <span class="inline-block px-3 py-1 rounded-full bg-wineSoft text-wine text-xs font-medium mb-4">
+              ${escapeHtml(poem.category)}
+            </span>
+          ` : ''}
+          <h1 class="font-display text-3xl sm:text-4xl text-ink leading-tight mb-6">
+            ${escapeHtml(poem.title)}
+          </h1>
+
+          <div class="flex items-center justify-between flex-wrap gap-4 pb-6 border-b border-hairline">
+            <div class="flex items-center gap-3.5">
+              <img
+                src="${escapeHtml(avatar)}"
+                onerror="this.src='${fallbackAvatarUrl(poem.authorName)}'"
+                alt="${escapeHtml(poem.authorName)}"
+                class="w-11 h-11 rounded-full object-cover border border-hairline"
+              />
+              <div>
+                <p class="text-sm sm:text-base font-medium text-ink">${escapeHtml(poem.authorName || 'Poet')}</p>
+                <p class="text-xs text-slateMeta">Published ${formatDate(poem.createdAt)}</p>
+              </div>
+            </div>
+
+            ${isAuthor ? `
+              <button type="button" data-delete-poem="${poem.id}" class="px-3.5 py-1.5 rounded-full border border-hairline text-xs text-slateMeta hover:text-red-700 hover:border-red-200 transition-colors">
+                Delete Poem
+              </button>
+            ` : ''}
+          </div>
+        </div>
+
+        <div class="poem-verse text-lg sm:text-[19px] text-ink my-9">${escapeHtml(poem.content)}</div>
+
+        <div class="flex items-center justify-between pt-6 border-t border-hairline">
+          <button
+            type="button"
+            data-toggle-like="${poem.id}"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-full border ${isLiked ? 'border-wine/40 bg-wineSoft text-wine font-medium' : 'border-hairline text-slateMeta hover:text-ink'} text-xs sm:text-sm transition-colors"
+          >
+            <svg class="w-4 h-4 ${isLiked ? 'fill-wine text-wine' : 'fill-none'}" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+            </svg>
+            <span>${likes.length} ${likes.length === 1 ? 'Appreciation' : 'Appreciations'}</span>
+          </button>
+
+          <button
+            type="button"
+            data-share-poem="${poem.id}"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-hairline text-xs sm:text-sm text-slateMeta hover:text-ink transition-colors"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z" />
+            </svg>
+            <span>Share Verse</span>
+          </button>
+        </div>
+      `;
+
+      const composerHeader = document.getElementById('comment-composer-header');
+      const signinPrompt = document.getElementById('comment-signin-prompt');
+      if (currentUser) {
+        const avatarUrl = currentUser.photoURL || fallbackAvatarUrl(currentUser.displayName);
+        composerHeader.innerHTML = `
+          <img src="${escapeHtml(avatarUrl)}" onerror="this.src='${fallbackAvatarUrl(currentUser.displayName)}'" class="w-6 h-6 rounded-full object-cover" />
+          <span>Commenting as <strong class="text-ink font-medium">${escapeHtml(currentUser.displayName)}</strong></span>
+        `;
+        signinPrompt.textContent = '';
+      } else {
+        composerHeader.innerHTML = `<span>Sign in to share a reader note</span>`;
+        signinPrompt.textContent = 'Posting a note requires an author account.';
+      }
+
+      const poemComments = allComments.filter((c) => c.poemId === poemId);
+      document.getElementById('reader-notes-count').textContent = `(${poemComments.length})`;
+      const commentsListEl = document.getElementById('reader-comments-list');
+
+      if (poemComments.length === 0) {
+        commentsListEl.innerHTML = `
+          <p class="font-serif italic text-sm text-slateMeta">No reader notes yet. Leave the first reflection on these verses.</p>
+        `;
+      } else {
+        commentsListEl.innerHTML = poemComments.map((c) => {
+          const cAvatar = c.authorPhoto || fallbackAvatarUrl(c.authorName);
+          const isCommentOwner = currentUser && c.authorId === currentUser.uid;
+          return `
+            <div class="pb-5 border-b border-hairline last:border-none last:pb-0">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-2.5">
+                  <img src="${escapeHtml(cAvatar)}" onerror="this.src='${fallbackAvatarUrl(c.authorName)}'" class="w-7 h-7 rounded-full object-cover border border-hairline" />
+                  <div>
+                    <span class="text-xs sm:text-sm font-medium text-ink">${escapeHtml(c.authorName || 'Reader')}</span>
+                    <span class="text-xs text-slateMeta ml-2">${formatDate(c.createdAt)}</span>
+                  </div>
+                </div>
+                ${isCommentOwner ? `
+                  <button type="button" data-delete-comment="${c.id}" class="text-xs text-slateMeta hover:text-red-700 transition-colors">
+                    Delete
+                  </button>
+                ` : ''}
+              </div>
+              <p class="text-sm text-ink/90 leading-relaxed pl-9 whitespace-pre-wrap">${escapeHtml(c.text)}</p>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // --- Render Author Profile View ---
+    function renderProfileView() {
+      if (!currentUser) return;
+      const avatar = currentUser.photoURL || fallbackAvatarUrl(currentUser.displayName);
+      document.getElementById('profile-page-avatar').src = avatar;
+      document.getElementById('profile-page-heading').textContent = currentUser.displayName;
+      document.getElementById('profile-page-email').textContent = currentUser.email || 'Author Account';
+      document.getElementById('profile-name-input').value = currentUser.displayName;
+      document.getElementById('profile-url-input').value = avatar.startsWith('data:') ? '' : avatar;
+
+      const myPoems = allPoems.filter((p) => p.authorId === currentUser.uid);
+      const listEl = document.getElementById('profile-poems-list');
+      if (myPoems.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-card border border-hairline rounded-2xl p-8 text-center">
+            <p class="font-serif italic text-slateMeta text-sm mb-4">You haven't published any poems yet.</p>
+            <button type="button" id="profile-write-cta" class="px-5 py-2 rounded-full bg-wine text-white text-xs font-medium hover:bg-wineHover">
+              Write Your First Poem
+            </button>
+          </div>
+        `;
+        document.getElementById('profile-write-cta').addEventListener('click', openWriteModal);
+      } else {
+        listEl.innerHTML = myPoems.map((p) => `
+          <div class="bg-card border border-hairline rounded-xl p-5 flex items-center justify-between gap-4">
+            <div data-open-reader="${p.id}" class="cursor-pointer min-w-0">
+              <span class="text-[11px] text-wine font-medium">${escapeHtml(p.category || 'Poem')}</span>
+              <h3 class="font-display text-lg text-ink hover:text-wine truncate">${escapeHtml(p.title)}</h3>
+              <p class="text-xs text-slateMeta">${formatDate(p.createdAt)} &middot; ${(p.likes || []).length} appreciations</p>
+            </div>
+            <button type="button" data-delete-poem="${p.id}" class="text-xs text-slateMeta hover:text-red-700 shrink-0">
+              Delete
+            </button>
+          </div>
+        `).join('');
+      }
+    }
+
+    // --- Interactive Mutations (Publish, Like, Comment, Share, Delete) ---
+    function openWriteModal() {
+      if (!currentUser) {
+        showToast('Sign in to write and publish a poem.');
+        showAuthView(false);
+        return;
+      }
+      const avatar = currentUser.photoURL || fallbackAvatarUrl(currentUser.displayName);
+      const authorEl = document.getElementById('write-modal-author');
+      authorEl.innerHTML = `
+        <img src="${escapeHtml(avatar)}" onerror="this.src='${fallbackAvatarUrl(currentUser.displayName)}'" class="w-6 h-6 rounded-full object-cover" />
+        <span>Publishing as <strong class="text-ink">${escapeHtml(currentUser.displayName)}</strong></span>
+      `;
+      authorEl.classList.remove('hidden');
+      document.getElementById('modal-write').classList.remove('hidden');
+      document.getElementById('write-title-input').focus();
+    }
+
+    function closeWriteModal() {
+      document.getElementById('modal-write').classList.add('hidden');
+    }
+
+    async function handlePublishPoem() {
+      if (!currentUser) {
+        showAuthView(false);
+        return;
+      }
+
+      const titleEl = document.getElementById('write-title-input');
+      const versesEl = document.getElementById('write-verses-input');
+      const title = titleEl.value.trim();
+      const content = versesEl.value.replace(/\r\n/g, '\n').trim();
+
+      if (!title) {
+        showToast('Please enter a title for your poem.');
+        titleEl.focus();
+        return;
+      }
+      if (!content) {
+        showToast('Please write your verses before publishing.');
+        versesEl.focus();
+        return;
+      }
+
+      const newPoemData = {
+        title,
+        content,
+        category: selectedWriteFormTag,
+        authorId: currentUser.uid,
+        authorName: currentUser.displayName,
+        authorPhoto: currentUser.photoURL || fallbackAvatarUrl(currentUser.displayName),
+        likes: [],
+        createdAt: Date.now()
+      };
+
+      if (useFirebaseCloud && fbDb) {
+        await addDoc(poemsCol, newPoemData);
+      } else {
+        const localPoem = { id: 'poem_' + Date.now(), ...newPoemData };
+        allPoems.unshift(localPoem);
+        writeJSON(LS_KEYS.POEMS, allPoems);
+        refreshUI();
+      }
+
+      titleEl.value = '';
+      versesEl.value = '';
+      closeWriteModal();
+      showFeedView();
+      showToast('Your poem has been published.');
+    }
+
+    async function handleToggleLike(poemId) {
+      if (!currentUser) {
+        showToast('Sign in to appreciate poems.');
+        showAuthView(false);
+        return;
+      }
+
+      const poem = allPoems.find((p) => p.id === poemId);
+      if (!poem) return;
+
+      const updatedLikes = Array.isArray(poem.likes) ? [...poem.likes] : [];
+      const idx = updatedLikes.indexOf(currentUser.uid);
+      if (idx >= 0) {
+        updatedLikes.splice(idx, 1);
+      } else {
+        updatedLikes.push(currentUser.uid);
+      }
+
+      if (useFirebaseCloud && fbDb) {
+        await updateDoc(doc(fbDb, 'verses_poems', poemId), { likes: updatedLikes });
+      } else {
+        poem.likes = updatedLikes;
+        writeJSON(LS_KEYS.POEMS, allPoems);
+        refreshUI();
+      }
+    }
+
+    function handleSharePoem(poemId) {
+      const poem = allPoems.find((p) => p.id === poemId);
+      if (!poem) return;
+
+      const excerpt = (poem.content || '').split('\n').slice(0, 6).join('\n');
+      const shareText = `"${poem.title}" by ${poem.authorName}\n\n${excerpt}\n\n— Read on Verses & Ink (${window.location.href})`;
+
+      const tempArea = document.createElement('textarea');
+      tempArea.value = shareText;
+      tempArea.style.position = 'fixed';
+      tempArea.style.opacity = '0';
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Poem & link copied to clipboard.');
+      } catch {
+        showToast('Unable to copy poem.');
+      }
+      document.body.removeChild(tempArea);
+    }
+
+    function openConfirmModal(title, desc, callback) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-desc').textContent = desc;
+      confirmCallback = callback;
+      document.getElementById('modal-confirm').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      confirmCallback = null;
+      document.getElementById('modal-confirm').classList.add('hidden');
+    }
+
+    // --- Event Listeners ---
+    document.getElementById('brand-home-btn').addEventListener('click', showFeedView);
+    document.getElementById('auth-back-btn').addEventListener('click', showFeedView);
+    document.getElementById('reader-back-btn').addEventListener('click', showFeedView);
+    document.getElementById('profile-back-btn').addEventListener('click', showFeedView);
+
+    document.getElementById('nav-write-btn').addEventListener('click', openWriteModal);
+    document.getElementById('empty-write-btn').addEventListener('click', openWriteModal);
+    document.getElementById('close-write-modal').addEventListener('click', closeWriteModal);
+    document.getElementById('publish-poem-submit').addEventListener('click', handlePublishPoem);
+
+    // Form tag selection in Write Modal
+    document.getElementById('write-form-tags').addEventListener('click', (e) => {
+      const btn = e.target.closest('.form-tag-btn');
+      if (!btn) return;
+      selectedWriteFormTag = btn.dataset.formTag;
+      document.querySelectorAll('.form-tag-btn').forEach((el) => {
+        if (el.dataset.formTag === selectedWriteFormTag) {
+          el.classList.remove('border-hairline', 'text-slateMeta', 'hover:text-ink');
+          el.classList.add('border-wine', 'bg-wineSoft', 'text-wine', 'font-medium');
+        } else {
+          el.classList.remove('border-wine', 'bg-wineSoft', 'text-wine', 'font-medium');
+          el.classList.add('border-hairline', 'text-slateMeta', 'hover:text-ink');
+        }
+      });
+    });
+
+    // Search & category filter
+    const searchInput = document.getElementById('search-input');
+    const clearSearchBtn = document.getElementById('clear-search-btn');
+
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      clearSearchBtn.classList.toggle('hidden', !searchQuery);
+      renderFeed();
+    });
+
+    clearSearchBtn.addEventListener('click', () => {
+      searchQuery = '';
+      searchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      renderFeed();
+    });
+
+    document.getElementById('category-tabs').addEventListener('click', (e) => {
+      const tab = e.target.closest('.cat-tab');
+      if (!tab) return;
+      selectedCategory = tab.dataset.category;
+      document.querySelectorAll('.cat-tab').forEach((el) => {
+        if (el.dataset.category === selectedCategory) {
+          el.classList.remove('text-slateMeta', 'hover:text-ink');
+          el.classList.add('bg-ink', 'text-paper', 'font-medium');
+        } else {
+          el.classList.remove('bg-ink', 'text-paper', 'font-medium');
+          el.classList.add('text-slateMeta', 'hover:text-ink');
+        }
+      });
+      renderFeed();
+    });
+
+    document.getElementById('reset-filters-btn').addEventListener('click', () => {
+      searchQuery = '';
+      searchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      selectedCategory = 'All';
+      document.querySelectorAll('.cat-tab').forEach((el) => {
+        if (el.dataset.category === 'All') {
+          el.classList.remove('text-slateMeta', 'hover:text-ink');
+          el.classList.add('bg-ink', 'text-paper', 'font-medium');
+        } else {
+          el.classList.remove('bg-ink', 'text-paper', 'font-medium');
+          el.classList.add('text-slateMeta', 'hover:text-ink');
+        }
+      });
+      renderFeed();
+    });
+
+    // Delegated Feed & Reader clicks
+    document.addEventListener('click', (e) => {
+      const openReaderBtn = e.target.closest('[data-open-reader]');
+      if (openReaderBtn) {
+        showReaderView(openReaderBtn.dataset.openReader);
+        return;
+      }
+
+      const likeBtn = e.target.closest('[data-toggle-like]');
+      if (likeBtn) {
+        e.stopPropagation();
+        handleToggleLike(likeBtn.dataset.toggleLike);
+        return;
+      }
+
+      const shareBtn = e.target.closest('[data-share-poem]');
+      if (shareBtn) {
+        e.stopPropagation();
+        handleSharePoem(shareBtn.dataset.sharePoem);
+        return;
+      }
+
+      const deletePoemBtn = e.target.closest('[data-delete-poem]');
+      if (deletePoemBtn) {
+        e.stopPropagation();
+        const targetId = deletePoemBtn.dataset.deletePoem;
+        openConfirmModal(
+          'Delete this poem?',
+          'This poem will be permanently removed from the anthology.',
+          async () => {
+            if (useFirebaseCloud && fbDb) {
+              await deleteDoc(doc(fbDb, 'verses_poems', targetId));
+            } else {
+              allPoems = allPoems.filter((p) => p.id !== targetId);
+              allComments = allComments.filter((c) => c.poemId !== targetId);
+              writeJSON(LS_KEYS.POEMS, allPoems);
+              writeJSON(LS_KEYS.COMMENTS, allComments);
+              refreshUI();
+            }
+            showToast('Poem deleted.');
+            if (activeReaderPoemId === targetId) showFeedView();
+          }
+        );
+        return;
+      }
+
+      const deleteCommentBtn = e.target.closest('[data-delete-comment]');
+      if (deleteCommentBtn) {
+        e.stopPropagation();
+        const commentId = deleteCommentBtn.dataset.deleteComment;
+        openConfirmModal(
+          'Delete this reader note?',
+          'Your note will be removed from this poem.',
+          async () => {
+            if (useFirebaseCloud && fbDb) {
+              await deleteDoc(doc(fbDb, 'verses_comments', commentId));
+            } else {
+              allComments = allComments.filter((c) => c.id !== commentId);
+              writeJSON(LS_KEYS.COMMENTS, allComments);
+              refreshUI();
+            }
+            showToast('Reader note deleted.');
+          }
+        );
+      }
+    });
+
+    // Submit Reader Note
+    document.getElementById('comment-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUser) {
+        showToast('Sign in to post a reader note.');
+        showAuthView(false);
+        return;
+      }
+      if (!activeReaderPoemId) return;
+
+      const textarea = document.getElementById('comment-textarea');
+      const text = textarea.value.trim();
+      if (!text) {
+        showToast('Please write a reflection first.');
+        return;
+      }
+
+      const noteData = {
+        poemId: activeReaderPoemId,
+        authorId: currentUser.uid,
+        authorName: currentUser.displayName,
+        authorPhoto: currentUser.photoURL || fallbackAvatarUrl(currentUser.displayName),
+        text,
+        createdAt: Date.now()
+      };
+
+      if (useFirebaseCloud && fbDb) {
+        await addDoc(commentsCol, noteData);
+      } else {
+        allComments.push({ id: 'note_' + Date.now(), ...noteData });
+        writeJSON(LS_KEYS.COMMENTS, allComments);
+        refreshUI();
+      }
+
+      textarea.value = '';
+      showToast('Reader note posted.');
+    });
+
+    // --- Authorization Page Events (Google & Email/Password) ---
+    document.getElementById('auth-switch-mode-btn').addEventListener('click', () => {
+      showAuthView(!isRegisterMode);
+    });
+
+    document.getElementById('signup-pfp-file').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        signupAvatarDataUrl = await resizeImageToAvatar(file);
+        document.getElementById('signup-avatar-preview').src = signupAvatarDataUrl;
+      } catch {
+        showToast('Could not process selected photo.');
+      }
+    });
+
+    document.getElementById('google-auth-btn').addEventListener('click', async () => {
+      const errBox = document.getElementById('auth-error-box');
+      errBox.classList.add('hidden');
+
+      if (useFirebaseCloud && fbAuth) {
+        try {
+          const provider = new GoogleAuthProvider();
+          const result = await signInWithPopup(fbAuth, provider);
+          const user = result.user;
+          await setDoc(
+            doc(fbDb, 'verses_users', user.uid),
+            {
+              displayName: user.displayName || 'Poet',
+              photoURL: user.photoURL || fallbackAvatarUrl(user.displayName),
+              email: user.email || ''
+            },
+            { merge: true }
+          );
+          showToast(`Welcome, ${user.displayName || 'Poet'}.`);
+          showFeedView();
+        } catch (err) {
+          errBox.textContent = (err.message || 'Google Sign-In failed.').replace('Firebase: ', '');
+          errBox.classList.remove('hidden');
+        }
+      } else {
+        // Seamless Google Author session in standalone mode
+        const googleUser = {
+          uid: 'google_author_local',
+          displayName: 'Google Author',
+          email: 'author@gmail.com',
+          photoURL: fallbackAvatarUrl('Google Author')
+        };
+        currentUser = googleUser;
+        writeJSON(LS_KEYS.SESSION, currentUser);
+        refreshUI();
+        showToast('Signed in with Google. Customize your pen name anytime in Profile.');
+        showFeedView();
+      }
+    });
+
+    document.getElementById('email-auth-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('auth-email-input').value.trim().toLowerCase();
+      const password = document.getElementById('auth-password-input').value;
+      const penName = document.getElementById('auth-penname-input').value.trim();
+      const errBox = document.getElementById('auth-error-box');
+      errBox.classList.add('hidden');
+
+      if (useFirebaseCloud && fbAuth) {
+        try {
+          if (isRegisterMode) {
+            const finalName = penName || email.split('@')[0];
+            const finalPhoto = signupAvatarDataUrl || fallbackAvatarUrl(finalName);
+            const cred = await createUserWithEmailAndPassword(fbAuth, email, password);
+            await updateProfile(cred.user, {
+              displayName: finalName,
+              photoURL: finalPhoto.startsWith('data:') ? '' : finalPhoto
+            });
+            await setDoc(doc(fbDb, 'verses_users', cred.user.uid), {
+              displayName: finalName,
+              photoURL: finalPhoto,
+              email
+            });
+            showToast(`Welcome, ${finalName}.`);
+          } else {
+            await signInWithEmailAndPassword(fbAuth, email, password);
+            showToast('Signed in successfully.');
+          }
+          showFeedView();
+        } catch (err) {
+          errBox.textContent = (err.message || 'Authentication failed.').replace('Firebase: ', '');
+          errBox.classList.remove('hidden');
+        }
+      } else {
+        // Standalone Email & Password persistence
+        const users = readJSON(LS_KEYS.USERS, {});
+        if (isRegisterMode) {
+          if (users[email]) {
+            errBox.textContent = 'An author account with this email already exists. Please sign in.';
+            errBox.classList.remove('hidden');
+            return;
+          }
+          const finalName = penName || email.split('@')[0];
+          const finalPhoto = signupAvatarDataUrl || fallbackAvatarUrl(finalName);
+          const newUser = {
+            uid: 'user_' + Date.now(),
+            displayName: finalName,
+            email,
+            password,
+            photoURL: finalPhoto
+          };
+          users[email] = newUser;
+          writeJSON(LS_KEYS.USERS, users);
+          currentUser = {
+            uid: newUser.uid,
+            displayName: newUser.displayName,
+            email: newUser.email,
+            photoURL: newUser.photoURL
+          };
+          writeJSON(LS_KEYS.SESSION, currentUser);
+          refreshUI();
+          showToast(`Welcome, ${finalName}.`);
+          showFeedView();
+        } else {
+          const existing = users[email];
+          if (!existing || existing.password !== password) {
+            errBox.textContent = 'Invalid email or password. Create an author account if you are new.';
+            errBox.classList.remove('hidden');
+            return;
+          }
+          currentUser = {
+            uid: existing.uid,
+            displayName: existing.displayName,
+            email: existing.email,
+            photoURL: existing.photoURL
+          };
+          writeJSON(LS_KEYS.SESSION, currentUser);
+          refreshUI();
+          showToast(`Welcome back, ${currentUser.displayName}.`);
+          showFeedView();
+        }
+      }
+    });
+
+    // --- Profile Page Events ---
+    document.getElementById('profile-file-input').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        profileAvatarDataUrl = await resizeImageToAvatar(file);
+        document.getElementById('profile-page-avatar').src = profileAvatarDataUrl;
+        document.getElementById('profile-url-input').value = '';
+      } catch {
+        showToast('Could not process selected portrait.');
+      }
+    });
+
+    document.getElementById('profile-url-input').addEventListener('input', (e) => {
+      const val = e.target.value.trim();
+      if (val) {
+        profileAvatarDataUrl = null;
+        document.getElementById('profile-page-avatar').src = val;
+      }
+    });
+
+    document.getElementById('profile-edit-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+
+      const newName = document.getElementById('profile-name-input').value.trim();
+      const urlVal = document.getElementById('profile-url-input').value.trim();
+      if (!newName) return;
+
+      const finalPhoto = profileAvatarDataUrl || urlVal || currentUser.photoURL || fallbackAvatarUrl(newName);
+
+      if (useFirebaseCloud && fbDb) {
+        await setDoc(
+          doc(fbDb, 'verses_users', currentUser.uid),
+          {
+            displayName: newName,
+            photoURL: finalPhoto,
+            email: currentUser.email || ''
+          },
+          { merge: true }
+        );
+        currentUser.displayName = newName;
+        currentUser.photoURL = finalPhoto;
+      } else {
+        currentUser.displayName = newName;
+        currentUser.photoURL = finalPhoto;
+        writeJSON(LS_KEYS.SESSION, currentUser);
+
+        const users = readJSON(LS_KEYS.USERS, {});
+        if (currentUser.email && users[currentUser.email]) {
+          users[currentUser.email].displayName = newName;
+          users[currentUser.email].photoURL = finalPhoto;
+          writeJSON(LS_KEYS.USERS, users);
+        }
+
+        // Update author name & PFP on existing poems
+        allPoems = allPoems.map((p) =>
+          p.authorId === currentUser.uid
+            ? { ...p, authorName: newName, authorPhoto: finalPhoto }
+            : p
+        );
+        writeJSON(LS_KEYS.POEMS, allPoems);
+      }
+
+      refreshUI();
+      showToast('Author profile updated.');
+    });
+
+    // --- Confirmation Modal Events ---
+    document.getElementById('confirm-cancel-btn').addEventListener('click', closeConfirmModal);
+    document.getElementById('confirm-proceed-btn').addEventListener('click', async () => {
+      const fn = confirmCallback;
+      closeConfirmModal();
+      if (fn) await fn();
+    });
+
+    // --- Firebase Cloud Config Modal Events ---
+    document.getElementById('open-cloud-setup-btn').addEventListener('click', () => {
+      const existing = getActiveFirebaseConfig();
+      document.getElementById('firebase-config-textarea').value = existing
+        ? JSON.stringify(existing, null, 2)
+        : '';
+      document.getElementById('modal-cloud').classList.remove('hidden');
+    });
+
+    document.getElementById('close-cloud-modal').addEventListener('click', () => {
+      document.getElementById('modal-cloud').classList.add('hidden');
+    });
+
+    document.getElementById('save-firebase-config-btn').addEventListener('click', () => {
+      const raw = document.getElementById('firebase-config-textarea').value.trim();
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed.apiKey || !parsed.projectId) {
+          showToast('Please include at least apiKey and projectId.');
+          return;
+        }
+        writeJSON(LS_KEYS.FB_CONFIG, parsed);
+        window.location.reload();
+      } catch {
+        showToast('Invalid JSON format. Please paste a valid JSON object.');
+      }
+    });
+
+    document.getElementById('clear-firebase-config-btn').addEventListener('click', () => {
+      localStorage.removeItem(LS_KEYS.FB_CONFIG);
+      window.location.reload();
+    });
+
+    // Boot Application
+    initEngine();
+  </script>
+</body>
+</html>
